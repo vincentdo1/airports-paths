@@ -1,13 +1,16 @@
 {
   "files": {
     "main.css": "/airports-paths/static/css/main.12afffdb.css",
-    "main.js": "/airports-paths/static/js/main.e20f9675.js",
+    "main.js": "/airports-paths/static/js/main.03c7e07b.js",
+    "static/media/night-sky.webp": "/airports-paths/static/media/night-sky.dbd1de8a791988adacc7.webp",
+    "static/media/earth-night.webp": "/airports-paths/static/media/earth-night.13c06002a5a381ce008d.webp",
+    "static/media/engine.wasm": "/airports-paths/static/media/engine.6aa86cbf70ca8ecc9d31.wasm",
     "index.html": "/airports-paths/index.html",
     "main.12afffdb.css.map": "/airports-paths/static/css/main.12afffdb.css.map",
-    "main.e20f9675.js.map": "/airports-paths/static/js/main.e20f9675.js.map"
+    "main.03c7e07b.js.map": "/airports-paths/static/js/main.03c7e07b.js.map"
   },
   "entrypoints": [
     "static/css/main.12afffdb.css",
-    "static/js/main.e20f9675.js"
+    "static/js/main.03c7e07b.js"
   ]
 }
