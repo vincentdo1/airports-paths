@@ -24,6 +24,7 @@ AdjList::AdjList(){
         No members passed through, default constructor doesn't have to do anything
     */
 }
+#ifndef __EMSCRIPTEN__ // The web page adds airports itself; without streams its engine is 75% smaller.
 AdjList::AdjList(std::string vertexFile, std::string edgeFile){
     /*
         Parse file and assign edges and vertices.
@@ -59,6 +60,7 @@ AdjList::AdjList(std::string vertexFile, std::string edgeFile){
     std::list<AdjList::VertexNode*> n;
     std::list<AdjList::VertexNode*> del;
 }
+#endif
 
 //****Rule of 3***
 //dtor
@@ -310,6 +312,7 @@ void AdjList::removeEdge(std::string name){
 
 }
 
+#ifndef __EMSCRIPTEN__ // These two only print.
 void AdjList::BFSTraversal() {
     //Starting off the BFS by initializing the labels for the vertices and edges using map
     std::unordered_map<std::string, bool> visitedVertex;
@@ -393,3 +396,4 @@ void AdjList::BFSTraversalID(std::string startVertex){
         }
     }
 }
+#endif

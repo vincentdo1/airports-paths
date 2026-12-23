@@ -1,7 +1,7 @@
 # visual-graph
 
 React/WebGL frontend for the airport network — a globe of the 500 airports, their
-routes, and live route search against the C++ API.
+routes, and route search by the project's C++ engine, running as WebAssembly.
 
 ```
 npm install
@@ -10,7 +10,8 @@ npm test
 npm run build
 ```
 
-`REACT_APP_API_URL` points the build at the routing API; without it the app calls
-`http://localhost:8080`. The deploy workflow builds this into `docs/` for GitHub Pages.
+`start`, `test` and `build` first write `src/data/network.json` from `../data`, so run
+them inside a full checkout. `src/engine/` holds the compiled engine; the root README says how to
+rebuild it. The deploy workflow builds this folder into `docs/` for GitHub Pages.
 
 Bootstrapped with [Create React App](https://github.com/facebook/create-react-app).

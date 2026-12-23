@@ -6,10 +6,7 @@ const ERROR_TITLES = {
   MISSING_PARAMETER: 'Missing input',
   UNKNOWN_AIRPORT: 'Unknown airport',
   NO_ROUTE: 'No route found',
-  UNSUPPORTED_MODE: 'Unsupported mode',
-  OVERLOADED: 'Server busy',
-  SERVER_UNAVAILABLE: 'Service offline',
-  TIMEOUT: 'Timed out',
+  ENGINE_UNAVAILABLE: 'Engine not loaded',
 };
 
 const RoutePanel = ({
@@ -35,7 +32,7 @@ const RoutePanel = ({
       <div className="route-header">
         <span className="route-logo">⇄</span>
         <h2 className="route-title">Find a Route</h2>
-        <p className="route-subtitle">Shortest path between two airports, computed by the live API</p>
+        <p className="route-subtitle">Shortest path between two airports, computed by C++ in your browser</p>
       </div>
 
       <div className="route-fields">
@@ -111,7 +108,7 @@ const RoutePanel = ({
             {result.distanceKm != null && (
               <span>{Math.round(result.distanceKm).toLocaleString()} km</span>
             )}
-            {latency != null && <span>{latency} ms</span>}
+            {latency != null && <span>{latency < 1 ? '<1' : Math.round(latency)} ms</span>}
           </div>
         </div>
       )}

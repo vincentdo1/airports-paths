@@ -1,124 +1,98 @@
 import { renderHook, act } from '@testing-library/react';
+import { loadEngine } from '../engine';
 import { useRoute } from './useRoute';
 
-const originalFetch = global.fetch;
+jest.mock('../engine', () => ({ loadEngine: jest.fn() }));
 
-function mockFetch(ok, body) {
-  global.fetch = jest.fn().mockResolvedValueOnce({ ok, json: async () => body });
+const ROUTE = {
+  source: 'PEK',
+  destination: 'JFK',
+  mode: 'hops',
+  algorithm: 'bfs',
+  path: ['PEK', 'JFK'],
+  hops: 1,
+  coordinates: [{ code: 'PEK', lat: 40, lng: 116 }, { code: 'JFK', lat: 40, lng: -73 }],
+};
+
+const findRoute = jest.fn();
+
+beforeEach(() => {
+  findRoute.mockReset().mockReturnValue(ROUTE);
+  loadEngine.mockReset().mockResolvedValue(findRoute);
+});
+
+async function hookWith(source, destination) {
+  const { result } = renderHook(() => useRoute());
+  await act(async () => {
+    result.current.setSource(source);
+    result.current.setDestination(destination);
+  });
+  return result;
 }
 
-afterEach(() => {
-  jest.restoreAllMocks();
-  if (originalFetch) {
-    global.fetch = originalFetch;
-  } else {
-    delete global.fetch;
-  }
+test('loads the engine with the page', async () => {
+  await hookWith('', '');
+  expect(loadEngine).toHaveBeenCalledTimes(1);
 });
 
 test('requires a source and destination', async () => {
-  const { result } = renderHook(() => useRoute());
+  const result = await hookWith('PEK', ' ');
   await act(async () => { await result.current.requestRoute(); });
   expect(result.current.status).toBe('error');
   expect(result.current.error.code).toBe('MISSING_PARAMETER');
+  expect(findRoute).not.toHaveBeenCalled();
 });
 
-test('exposes the route and coordinates on success', async () => {
-  mockFetch(true, {
-    source: 'PEK',
-    destination: 'JFK',
-    mode: 'hops',
-    algorithm: 'bfs',
-    path: ['PEK', 'JFK'],
-    hops: 1,
-    coordinates: [{ code: 'PEK', lat: 40, lng: 116 }, { code: 'JFK', lat: 40, lng: -73 }],
-  });
-  const { result } = renderHook(() => useRoute());
-  act(() => {
-    result.current.setSource('PEK');
-    result.current.setDestination('JFK');
-  });
+test('exposes the route, its coordinates and the time it took', async () => {
+  const result = await hookWith(' pek', 'JFK');
   await act(async () => { await result.current.requestRoute(); });
+  expect(findRoute).toHaveBeenCalledWith('PEK', 'JFK', 'hops');
   expect(result.current.status).toBe('success');
   expect(result.current.result.path).toEqual(['PEK', 'JFK']);
   expect(result.current.coordinates).toHaveLength(2);
+  expect(result.current.latency).toBeGreaterThanOrEqual(0);
 });
 
-test('surfaces API errors from the response body', async () => {
-  mockFetch(false, { error: { code: 'UNKNOWN_AIRPORT', message: 'not found' } });
-  const { result } = renderHook(() => useRoute());
-  act(() => {
-    result.current.setSource('PEK');
-    result.current.setDestination('ZZZ');
-  });
+test('surfaces the errors the engine returns', async () => {
+  findRoute.mockReturnValue({ error: { code: 'UNKNOWN_AIRPORT', message: 'not found' } });
+  const result = await hookWith('PEK', 'ZZZ');
   await act(async () => { await result.current.requestRoute(); });
   expect(result.current.status).toBe('error');
   expect(result.current.error.code).toBe('UNKNOWN_AIRPORT');
-});
-
-test('reports the service as unavailable when fetch rejects', async () => {
-  global.fetch = jest.fn().mockRejectedValueOnce(new TypeError('network down'));
-  const { result } = renderHook(() => useRoute());
-  act(() => {
-    result.current.setSource('PEK');
-    result.current.setDestination('JFK');
-  });
-  await act(async () => { await result.current.requestRoute(); });
-  expect(result.current.status).toBe('error');
-  expect(result.current.error.code).toBe('SERVER_UNAVAILABLE');
-});
-
-test('treats a success without coordinates as an empty list', async () => {
-  mockFetch(true, { source: 'PEK', destination: 'JFK', mode: 'hops', path: ['PEK', 'JFK'], hops: 1 });
-  const { result } = renderHook(() => useRoute());
-  act(() => {
-    result.current.setSource('PEK');
-    result.current.setDestination('JFK');
-  });
-  await act(async () => { await result.current.requestRoute(); });
-  expect(result.current.status).toBe('success');
   expect(result.current.coordinates).toEqual([]);
 });
 
-test('keeps validation errors when an older request finishes', async () => {
-  let resolveFetch;
-  global.fetch = jest.fn(() => new Promise((resolve) => {
-    resolveFetch = resolve;
-  }));
-
-  const { result } = renderHook(() => useRoute());
-  act(() => {
-    result.current.setSource('PEK');
-    result.current.setDestination('JFK');
-  });
-
-  let pendingRequest;
-  await act(async () => {
-    pendingRequest = result.current.requestRoute();
-  });
-
-  act(() => {
-    result.current.setDestination('');
-  });
+test('says so when the engine cannot load, and recovers on the next search', async () => {
+  loadEngine.mockRejectedValue(new TypeError('network down'));
+  const result = await hookWith('PEK', 'JFK');
   await act(async () => { await result.current.requestRoute(); });
-
-  expect(global.fetch.mock.calls[0][1].signal.aborted).toBe(true);
   expect(result.current.status).toBe('error');
+  expect(result.current.error.code).toBe('ENGINE_UNAVAILABLE');
+
+  loadEngine.mockResolvedValue(findRoute);
+  await act(async () => { await result.current.requestRoute(); });
+  expect(result.current.status).toBe('success');
+  expect(result.current.error).toBeNull();
+});
+
+test('ignores a search that a newer one has replaced', async () => {
+  const result = await hookWith('PEK', 'JFK');
+  let engineReady;
+  loadEngine.mockReturnValue(new Promise((resolve) => { engineReady = resolve; }));
+
+  let waiting;
+  await act(async () => { waiting = result.current.requestRoute(); });
+  expect(result.current.status).toBe('loading');
+
+  await act(async () => { result.current.setDestination(''); });
+  await act(async () => { await result.current.requestRoute(); });
   expect(result.current.error.code).toBe('MISSING_PARAMETER');
 
   await act(async () => {
-    resolveFetch({
-      ok: true,
-      json: async () => ({
-        path: ['PEK', 'JFK'],
-        coordinates: [],
-        hops: 1,
-        algorithm: 'bfs',
-      }),
-    });
-    await pendingRequest;
+    engineReady(findRoute);
+    await waiting;
   });
-
+  expect(findRoute).not.toHaveBeenCalled();
   expect(result.current.status).toBe('error');
   expect(result.current.error.code).toBe('MISSING_PARAMETER');
 });

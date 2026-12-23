@@ -40,14 +40,11 @@ test('shows a friendly title and message for an error', () => {
 });
 
 test('shows the path and latency on success', () => {
-  render(
-    <RoutePanel
-      {...baseProps}
-      status="success"
-      result={{ path: ['PEK', 'JFK'], hops: 1, algorithm: 'bfs' }}
-      latency={42}
-    />
-  );
+  const props = { ...baseProps, status: 'success', result: { path: ['PEK', 'JFK'], hops: 1, algorithm: 'bfs' } };
+  const { rerender } = render(<RoutePanel {...props} latency={41.7} />);
   expect(screen.getByText(/PEK/)).toBeInTheDocument();
   expect(screen.getByText('42 ms')).toBeInTheDocument();
+
+  rerender(<RoutePanel {...props} latency={0.2} />);
+  expect(screen.getByText('<1 ms')).toBeInTheDocument();
 });
