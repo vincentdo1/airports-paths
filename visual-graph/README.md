@@ -14,4 +14,7 @@ npm run build
 them inside a full checkout. `src/engine/` holds the compiled engine; the root README says how to
 rebuild it. The deploy workflow builds this folder into `docs/` for GitHub Pages.
 
+The two globe textures are smaller copies of the examples in
+[three-globe](https://github.com/vasturiano/three-globe) (MIT).
+
 Bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
