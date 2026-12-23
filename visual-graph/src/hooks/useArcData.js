@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react';
-import arcsData from '../data/arcs_data.json';
+import { arcs } from '../data/network';
 import { sampleArcs } from '../utils/arcSampler';
 
 const DEFAULT_COUNT = 500;
@@ -10,7 +10,7 @@ export const useArcData = () => {
   const [arcCount, setArcCount] = useState(DEFAULT_COUNT);
   const [sliderValue, setSliderValue] = useState(DEFAULT_COUNT);
 
-  const displayArcs = useMemo(() => sampleArcs(arcsData, arcCount), [arcCount]);
+  const displayArcs = useMemo(() => sampleArcs(arcs, arcCount), [arcCount]);
 
   const handleSliderChange = (e) => setSliderValue(Number(e.target.value));
   const handleSliderCommit = (e) => {

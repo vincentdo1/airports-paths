@@ -1,5 +1,5 @@
 import React from 'react';
-import nodesData from '../../data/nodes_data.json';
+import { airports } from '../../data/network';
 import './RoutePanel.css';
 
 const ERROR_TITLES = {
@@ -67,7 +67,7 @@ const RoutePanel = ({
       </div>
 
       <datalist id="airport-codes">
-        {nodesData.map(a => <option key={a.id} value={a.id} />)}
+        {airports.map(a => <option key={a.id} value={a.id} />)}
       </datalist>
 
       <div className="route-modes">
