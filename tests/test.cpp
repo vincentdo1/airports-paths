@@ -577,3 +577,23 @@ TEST_CASE("AdjList's removeVertex() random order removal test", "[weight=1]") {
   REQUIRE( graph.findEdge("YMMHGU") == nullptr  );
   REQUIRE( graph.findEdge("HGUYMM") == nullptr  );
 }
+
+TEST_CASE("AdjList finds what is on the lists after removals and re-inserts", "[weight=1]") {
+  AdjList graph;
+  graph.insertVertex("GKA", 1, 1);
+  graph.insertVertex("MAG", 2, 2);
+  graph.insertEdge("GKAMAG", graph.findVertex("GKA"), graph.findVertex("MAG"));
+
+  // removing a vertex takes its edges with it
+  graph.removeVertex("GKA");
+  REQUIRE( graph.findVertex("GKA") == nullptr );
+  REQUIRE( graph.findEdge("GKAMAG") == nullptr );
+
+  graph.insertVertex("GKA", 3, 3);
+  graph.insertEdge("GKAMAG", graph.findVertex("GKA"), graph.findVertex("MAG"));
+  REQUIRE( graph.findVertex("GKA") == graph.vertexList.back() );
+  REQUIRE( graph.findVertex("GKA")->latitude == 3 );
+  REQUIRE( graph.findEdge("GKAMAG") == graph.edgeList.back() );
+  REQUIRE( graph.vertexList.size() == 2 );
+  REQUIRE( graph.edgeList.size() == 1 );
+}

@@ -29,13 +29,13 @@ main: main.o AdjList.o Algorithms.o
 server: server.cpp AdjList.o Algorithms.o ThreadPool.o
 	$(CXX) $(CXXFLAGS) server.cpp AdjList.o Algorithms.o ThreadPool.o -o server -pthread $(SOCKETLIBS)
 
-main.o: main.cpp
+main.o: main.cpp AdjList.h
 	$(CXX) $(CXXFLAGS) -c main.cpp
 
 AdjList.o: AdjList.h AdjList.cpp
 	$(CXX) $(CXXFLAGS) -c AdjList.cpp
 
-Algorithms.o: Algorithms.cpp
+Algorithms.o: Algorithms.cpp AdjList.h
 	$(CXX) $(CXXFLAGS) -c Algorithms.cpp
 
 ThreadPool.o: ThreadPool.h ThreadPool.cpp
