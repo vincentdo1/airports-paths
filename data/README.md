@@ -13,7 +13,8 @@ ranking cutoffs rather than guaranteed record counts.
 
 - `airports.csv`, `routes.csv` — raw OpenFlights extracts
 - `cleaner.py` — prepares full-network files and the nominal 1000-airport subset
-- `nodes500.txt` / `edges500.txt`, `nodes1000.txt` / `edges1000.txt` — ranked subsets
+- `nodes500.txt` / `edges500.txt`, `nodes1000.txt` / `edges1000.txt` — ranked subsets.
+  The server and the web page both load the 500 set.
 - `nodes.txt` / `edges.txt` — small sample used by the unit tests
 
 Node files are `CODE latitude longitude`, edge files are `EDGEID source destination`,

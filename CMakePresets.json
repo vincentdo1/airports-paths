@@ -22,12 +22,21 @@
         "CMAKE_BUILD_TYPE": "Debug",
         "ENABLE_SANITIZERS": "ON"
       }
+    },
+    {
+      "name": "wasm",
+      "displayName": "Routing engine for the web page (needs Emscripten)",
+      "generator": "Unix Makefiles",
+      "binaryDir": "${sourceDir}/build/wasm",
+      "toolchainFile": "$env{EMSDK}/upstream/emscripten/cmake/Modules/Platform/Emscripten.cmake",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" }
     }
   ],
   "buildPresets": [
     { "name": "debug", "configurePreset": "debug" },
     { "name": "release", "configurePreset": "release" },
-    { "name": "asan-ubsan", "configurePreset": "asan-ubsan" }
+    { "name": "asan-ubsan", "configurePreset": "asan-ubsan" },
+    { "name": "wasm", "configurePreset": "wasm" }
   ],
   "testPresets": [
     { "name": "debug", "configurePreset": "debug", "output": { "outputOnFailure": true } },

@@ -12,8 +12,12 @@
     "react-scripts": "5.0.1"
   },
   "scripts": {
+    "data": "node scripts/build-network.mjs",
+    "prestart": "npm run data",
     "start": "react-scripts start",
+    "prebuild": "npm run data",
     "build": "react-scripts build",
+    "pretest": "npm run data",
     "test": "react-scripts test",
     "eject": "react-scripts eject"
   },

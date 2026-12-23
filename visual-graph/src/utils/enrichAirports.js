@@ -1,7 +1,7 @@
-import nodesData from '../data/nodes_data.json';
+import { airports } from '../data/network';
 import { TOP_AIRPORTS } from '../constants/airports';
 
-export const enrichedAirports = nodesData.map(airport => ({
+export const enrichedAirports = airports.map(airport => ({
   ...airport,
   isTop: TOP_AIRPORTS.includes(airport.id),
   color: TOP_AIRPORTS.includes(airport.id) ? '#FFD700' : 'rgba(100, 190, 255, 0.75)',

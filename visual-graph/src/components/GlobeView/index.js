@@ -1,5 +1,7 @@
 import React, { useMemo } from 'react';
 import Globe from 'react-globe.gl';
+import earthNight from '../../assets/earth-night.webp';
+import nightSky from '../../assets/night-sky.webp';
 import { enrichedAirports, topAirports } from '../../utils/enrichAirports';
 
 const LABEL_COLOR = () => 'rgba(255, 220, 50, 0.95)';
@@ -15,8 +17,8 @@ const GlobeView = React.memo(({ globeEl, activeArcs, routeArcs, onPointHover, on
   return (
     <Globe
       ref={globeEl}
-      globeImageUrl="//unpkg.com/three-globe/example/img/earth-night.jpg"
-      backgroundImageUrl="//unpkg.com/three-globe/example/img/night-sky.png"
+      globeImageUrl={earthNight}
+      backgroundImageUrl={nightSky}
       atmosphereColor="rgba(40, 100, 255, 0.35)"
       atmosphereAltitude={0.2}
       pointsData={enrichedAirports}

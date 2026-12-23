@@ -13,7 +13,9 @@ double AdjList::getShortestDistance(std::string start, std::string end){
 std::pair<std::string, double> AdjList::FWSingleOutput(std::string start, std::string end){
     if(findVertex(start) == NULL || findVertex(end) == NULL || (start == end))
     {
+#ifndef __EMSCRIPTEN__
         std::cout << "Please put in a valid input!" << std::endl;
+#endif
         return std::pair<std::string, double> ("NULL", 0);
     }
     std::string edge = start + end;

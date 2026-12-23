@@ -1,5 +1,5 @@
 import React from 'react';
-import nodesData from '../../data/nodes_data.json';
+import { airports } from '../../data/network';
 import { TOP_AIRPORTS, AIRPORT_NAMES } from '../../constants/airports';
 import './ControlPanel.css';
 
@@ -43,7 +43,7 @@ const ControlPanel = ({
             ))}
           </optgroup>
           <optgroup label="All Airports">
-            {nodesData
+            {airports
               .filter(a => !TOP_AIRPORTS.includes(a.id))
               .map(a => <option key={a.id} value={a.id}>{a.id}</option>)}
           </optgroup>
@@ -115,7 +115,7 @@ const ControlPanel = ({
 
     <div className="panel-stats">
       <div className="stat-item">
-        <span className="stat-number">{nodesData.length}</span>
+        <span className="stat-number">{airports.length}</span>
         <span className="stat-label">Airports</span>
       </div>
       <div className="stat-divider" />

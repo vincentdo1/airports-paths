@@ -1,7 +1,6 @@
 const ROUTE_COLOR = ['rgba(255, 215, 0, 0.95)', 'rgba(255, 140, 0, 0.9)'];
 
-// One arc per leg, built from the coordinates the API returns rather than a local
-// table, so routes still draw when the server has more airports than we bundle.
+// One arc per leg of the route.
 export const buildRouteArcs = (coordinates) => {
   if (!coordinates || coordinates.length < 2) return [];
   const arcs = [];

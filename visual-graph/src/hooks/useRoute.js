@@ -1,7 +1,6 @@
-import { useState, useCallback, useRef } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
+import { loadEngine } from '../engine';
 
-const API_BASE = process.env.REACT_APP_API_URL || 'http://localhost:8080';
-const TIMEOUT_MS = 8000;
 const EMPTY = [];
 
 export const useRoute = () => {
@@ -14,66 +13,52 @@ export const useRoute = () => {
   const [error, setError] = useState(null);
   const [latency, setLatency] = useState(null);
 
-  const activeRef = useRef(null);
+  const latestRef = useRef(0);
+
+  // Load with the page, so a search works even if the connection drops later.
+  // If this fails, the first search tries again and reports it.
+  useEffect(() => {
+    loadEngine().catch(() => {});
+  }, []);
 
   const requestRoute = useCallback(async () => {
     const from = source.trim().toUpperCase();
     const to = destination.trim().toUpperCase();
 
-    if (activeRef.current) {
-      activeRef.current.abort();
-      activeRef.current = null;
-    }
+    // A newer search replaces one that is still waiting for the engine.
+    latestRef.current += 1;
+    const request = latestRef.current;
 
+    let answer;
     if (!from || !to) {
-      setStatus('error');
-      setResult(null);
-      setError({ code: 'MISSING_PARAMETER', message: 'Enter a source and destination airport.' });
-      return;
-    }
-
-    const controller = new AbortController();
-    activeRef.current = controller;
-    const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
-
-    setStatus('loading');
-    setError(null);
-    const started = performance.now();
-    try {
-      const url = `${API_BASE}/api/v1/routes?source=${encodeURIComponent(from)}`
-        + `&destination=${encodeURIComponent(to)}&mode=${mode}`;
-      const res = await fetch(url, { signal: controller.signal });
-      const body = await res.json();
-      clearTimeout(timer);
-      if (activeRef.current !== controller) {
-        return;
-      }
-      activeRef.current = null;
-      setLatency(Math.round(performance.now() - started));
-      if (!res.ok) {
-        setStatus('error');
-        setResult(null);
-        setError(body.error || { code: 'ERROR', message: 'The request could not be completed.' });
-        return;
-      }
-      setStatus('success');
-      setResult(body);
+      answer = { error: { code: 'MISSING_PARAMETER', message: 'Enter a source and destination airport.' } };
+    } else {
+      setStatus('loading');
       setError(null);
-    } catch (e) {
-      clearTimeout(timer);
-      if (activeRef.current !== controller) {
-        return;
-      }
-      activeRef.current = null;
-      setLatency(Math.round(performance.now() - started));
-      setStatus('error');
-      setResult(null);
-      if (e.name === 'AbortError') {
-        setError({ code: 'TIMEOUT', message: 'The routing service took too long to respond.' });
-      } else {
-        setError({ code: 'SERVER_UNAVAILABLE', message: 'Could not reach the routing service. Is it running?' });
+      try {
+        const findRoute = await loadEngine();
+        if (latestRef.current !== request) {
+          return;
+        }
+        const started = performance.now();
+        answer = findRoute(from, to, mode);
+        setLatency(performance.now() - started);
+      } catch (e) {
+        if (latestRef.current !== request) {
+          return;
+        }
+        answer = {
+          error: {
+            code: 'ENGINE_UNAVAILABLE',
+            message: 'Could not load the routing engine. Check your connection and try again.',
+          },
+        };
       }
     }
+
+    setStatus(answer.error ? 'error' : 'success');
+    setResult(answer.error ? null : answer);
+    setError(answer.error || null);
   }, [source, destination, mode]);
 
   return {
@@ -82,7 +67,7 @@ export const useRoute = () => {
     mode, setMode,
     status, result, error, latency,
     path: result ? result.path : EMPTY,
-    coordinates: result && result.coordinates ? result.coordinates : EMPTY,
+    coordinates: result ? result.coordinates : EMPTY,
     requestRoute,
   };
 };

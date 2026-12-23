@@ -7,18 +7,11 @@
 #include <cmath>
 #include <queue>
 #include <map>
+#include <unordered_map>
 #include <vector>
 
 class AdjList
 {
-  private:
-    //internal structure of AdjList
-    //avoid compiler error
-
-
-    //main make up of AdjList
-
-
   public:
   struct VertexNode;
 
@@ -91,4 +84,10 @@ class AdjList
     //Dijkstra's shortest path by distance between two airports
     //first is the path in order, second is the total distance
     std::pair<std::vector<std::string>, double> DijkstraPath(std::string start, std::string end);
+
+  private:
+    //ID lookups for the two lists. Every insert checks for duplicates, so
+    //scanning the lists made loading quadratic in the number of edges.
+    std::unordered_map<std::string, VertexNode*> vertexByID;
+    std::unordered_map<std::string, EdgeNode*> edgeByID;
 };

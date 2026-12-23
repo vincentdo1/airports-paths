@@ -14,6 +14,17 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
   add_compile_options(-Wall -Wextra)
 endif()
 
+# The routing engine for the web page, built with the "wasm" preset. It goes
+# straight into the frontend, where it is committed so npm needs no C++ tools.
+if(EMSCRIPTEN)
+  add_executable(engine wasm/engine.cpp AdjList.cpp Algorithms.cpp)
+  target_compile_options(engine PRIVATE -flto -fno-exceptions -fno-rtti)
+  target_link_options(engine PRIVATE -O3 -flto --no-entry -sSTANDALONE_WASM -sFILESYSTEM=0)
+  set_target_properties(engine PROPERTIES SUFFIX ".wasm"
+    RUNTIME_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}/visual-graph/src/engine)
+  return()
+endif()
+
 option(ENABLE_SANITIZERS "Build with AddressSanitizer and UndefinedBehaviorSanitizer" OFF)
 if(ENABLE_SANITIZERS)
   if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
@@ -59,6 +70,14 @@ add_catch_test(testRouting  testRouting airport_core)
 add_catch_test(testPool     testPool    threadpool)
 
 add_catch_test(testBFS      testBFS     airport_core)
+
+add_executable(route_answers tests/route_answers.cpp)
+target_link_libraries(route_answers PRIVATE airport_core)
+add_test(
+  NAME route_answers
+  COMMAND route_answers tests/route_answers.txt
+  WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+)
 
 # needs a POSIX shell and curl
 if(UNIX)

@@ -2,7 +2,7 @@
 
 This project analyzes directed spatial networks with breadth-first search, Dijkstra,
 Floyd–Warshall, and betweenness centrality (BC). The included OpenFlights snapshot
-powers a C++ routing API and a React/WebGL globe.
+powers a C++ routing API and a React/WebGL globe that runs the same C++ in the browser.
 
 ## Project layout
 
@@ -10,6 +10,7 @@ powers a C++ routing API and a React/WebGL globe.
 - `Algorithms.cpp` — traversal, shortest-path, and centrality algorithms
 - `server.cpp`, `ThreadPool.{h,cpp}` — HTTP API and bounded worker pool
 - `main.cpp` — offline BC executable
+- `wasm/` — the engine's WebAssembly entry points, for the web page
 - `data/`, `results/` — input snapshots and precomputed centrality values
 - `tests/` — Catch suites and the HTTP integration test
 - `visual-graph/` — interactive frontend
@@ -74,9 +75,27 @@ dataset changes.
 docker build -t airport-routing .
 docker run --rm -p 8080:8080 airport-routing
 ```
-`fly.toml` deploys that image to Fly.io behind HTTPS, which GitHub Pages requires:
-an HTTPS page cannot call an HTTP API. Point the frontend at the deployed URL with
-`REACT_APP_API_URL` at build time.
+`fly.toml` deploys that image to Fly.io. The web page doesn't call it.
+
+## The engine in the browser
+
+The page's route search runs `AdjList` itself, compiled to WebAssembly, on a copy of
+the graph that `npm` builds from `data/`. It needs no server, so it works wherever the
+page loads. The compiled engine is committed. After changing `AdjList` or
+`Algorithms.cpp`, rebuild it with [Emscripten](https://emscripten.org/) activated:
+
+```sh
+cmake --preset wasm
+cmake --build --preset wasm
+```
+
+`tests/route_answers.txt` holds the engine's answers to 503 searches. CTest checks the
+native build against it, and the frontend tests check the WebAssembly build. If the
+answers were meant to change, record the new ones:
+
+```sh
+./build/debug/route_answers tests/route_answers.txt --write
+```
 
 ## Origins and credits
 

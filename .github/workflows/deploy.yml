@@ -6,8 +6,11 @@ on:
     paths:
       - "visual-graph/src/**"
       - "visual-graph/public/**"
+      - "visual-graph/scripts/**"
       - "visual-graph/package.json"
       - "visual-graph/package-lock.json"
+      - "data/nodes500.txt"
+      - "data/edges500.txt"
 
 jobs:
   build-and-deploy:
@@ -30,8 +33,6 @@ jobs:
 
       - name: Build
         working-directory: visual-graph
-        env:
-          REACT_APP_API_URL: ${{ vars.REACT_APP_API_URL || 'https://airport-routing-vmd306.fly.dev' }}
         run: npm run build
 
       - name: Update docs/

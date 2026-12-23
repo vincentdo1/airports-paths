@@ -4,10 +4,16 @@ on:
   push:
     paths:
       - "visual-graph/**"
+      - "data/nodes500.txt"
+      - "data/edges500.txt"
+      - "tests/route_answers.txt"
       - ".github/workflows/frontend-ci.yml"
   pull_request:
     paths:
       - "visual-graph/**"
+      - "data/nodes500.txt"
+      - "data/edges500.txt"
+      - "tests/route_answers.txt"
       - ".github/workflows/frontend-ci.yml"
 
 jobs:

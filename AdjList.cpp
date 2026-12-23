@@ -24,6 +24,7 @@ AdjList::AdjList(){
         No members passed through, default constructor doesn't have to do anything
     */
 }
+#ifndef __EMSCRIPTEN__ // The web page adds airports itself; without streams its engine is 75% smaller.
 AdjList::AdjList(std::string vertexFile, std::string edgeFile){
     /*
         Parse file and assign edges and vertices.
@@ -59,6 +60,7 @@ AdjList::AdjList(std::string vertexFile, std::string edgeFile){
     std::list<AdjList::VertexNode*> n;
     std::list<AdjList::VertexNode*> del;
 }
+#endif
 
 //****Rule of 3***
 //dtor
@@ -134,15 +136,18 @@ void AdjList::insertEdge(std::string name, VertexNode* start, VertexNode* end){
             the vertex onto our list.
         */
         vertexList.push_back(start);
+        vertexByID[start->ID] = start;
     }
     if(findVertex(end->ID) == NULL)
     {
         vertexList.push_back(end);
+        vertexByID[end->ID] = end;
     }
     EdgeNode* newEdgePtr = new EdgeNode;
     newEdgePtr->ID = name;
     newEdgePtr->distance = distance(start, end);
     edgeList.push_back(newEdgePtr);
+    edgeByID[name] = newEdgePtr;
     start->edges.push_back(newEdgePtr);
     end->asEnd.push_back(newEdgePtr);
     std::pair<VertexNode*, VertexNode*> route (start, end);
@@ -167,24 +172,17 @@ void AdjList::insertVertex(std::string name, double lat , double longt){
     VertexPtr->latitude = lat;
     VertexPtr->longitude = longt;
     vertexList.push_back(VertexPtr);
+    vertexByID[name] = VertexPtr;
 }
 
 AdjList::VertexNode* AdjList::findVertex(std::string name){
-    for(std::list<VertexNode*>::iterator itr = vertexList.begin(); itr != vertexList.end(); itr++){
-        if((*itr)->ID == name){
-            return *itr;
-        }
-    }
-    return NULL;
+    auto found = vertexByID.find(name);
+    return found == vertexByID.end() ? NULL : found->second;
 }
 
 AdjList::EdgeNode* AdjList::findEdge(std::string name){
-    for(auto itr = edgeList.begin(); itr != edgeList.end(); itr++){
-        if((*itr)->ID == name){
-            return *itr;
-        }
-    }
-    return NULL;
+    auto found = edgeByID.find(name);
+    return found == edgeByID.end() ? NULL : found->second;
 }
 
 std::map<std::string, double> AdjList::returnDistances(){
@@ -242,6 +240,7 @@ void AdjList::removeVertex(std::string name){
         if((*itr)->ID == vptr->ID)
         {
             vertexList.erase(itr);
+            vertexByID.erase(name);
             delete(vptr);
             return;
         }
@@ -306,12 +305,14 @@ void AdjList::removeEdge(std::string name){
         {
             delete(edgePtr);
             edgeList.erase(itr);
+            edgeByID.erase(name);
             break;
         }
     }
 
 }
 
+#ifndef __EMSCRIPTEN__ // These two only print.
 void AdjList::BFSTraversal() {
     //Starting off the BFS by initializing the labels for the vertices and edges using map
     std::unordered_map<std::string, bool> visitedVertex;
@@ -395,3 +396,4 @@ void AdjList::BFSTraversalID(std::string startVertex){
         }
     }
 }
+#endif
