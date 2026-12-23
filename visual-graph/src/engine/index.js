@@ -42,17 +42,27 @@ export async function startEngine(bytes) {
   };
 }
 
+const TIMEOUT_MS = 8000;
+
+// A connection can hang without failing, so stop waiting at some point.
+async function download() {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  try {
+    const res = await fetch(engineUrl, { signal: controller.signal });
+    if (!res.ok) throw new Error(`engine.wasm: HTTP ${res.status}`);
+    return await res.arrayBuffer();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 let search;
 
 /** Fetches the engine once. A failed load is forgotten, so the next call tries again. */
 export function loadEngine() {
   if (!search) {
-    search = fetch(engineUrl)
-      .then((res) => {
-        if (!res.ok) throw new Error(`engine.wasm: HTTP ${res.status}`);
-        return res.arrayBuffer();
-      })
-      .then(startEngine);
+    search = download().then(startEngine);
     search.catch(() => { search = undefined; });
   }
   return search;

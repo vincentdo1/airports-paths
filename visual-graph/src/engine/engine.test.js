@@ -61,6 +61,21 @@ test('answers in the shape of the HTTP API', () => {
   expect(findRoute('PEK', 'ZZZ', 'hops').error.code).toBe('UNKNOWN_AIRPORT');
 });
 
+test('gives up on a download that hangs', async () => {
+  jest.useFakeTimers();
+  global.fetch = jest.fn((url, { signal }) => new Promise((resolve, reject) => {
+    signal.addEventListener('abort', () => reject(new Error('aborted')));
+  }));
+  try {
+    const waiting = expect(loadEngine()).rejects.toThrow('aborted');
+    jest.advanceTimersByTime(8000);
+    await waiting;
+  } finally {
+    jest.useRealTimers();
+    delete global.fetch;
+  }
+});
+
 test('fetches the engine once, and again after a failed load', async () => {
   const ok = { ok: true, arrayBuffer: async () => wasm };
   global.fetch = jest.fn()
